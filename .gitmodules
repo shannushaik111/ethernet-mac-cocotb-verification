@@ -1,0 +1,4 @@
+[submodule "rtl_src"]
+	path = rtl_src
+	url = https://github.com/alexforencich/verilog-ethernet.git
+	ignore = untracked
