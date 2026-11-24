@@ -39,6 +39,18 @@ async def test_tx_one_frame(dut):
     dut._log.info("Reset is done")
 
 
+    payload = bytes(range(64))
+    dut._log.info("Payload: %s", payload.hex(" "))
+    await axis_source.send(AxiStreamFrame(payload))
+    frame = await gmii_sink.recv()
+    dut._log.info("Frame: %s", frame.data.hex(" "))
+
+    assert frame.get_payload()==payload, "Paylaod Mismatches"
+    assert frame.check_fcs(), "CRC (FCS) is wrong"
+    assert frame.get_preamble()[-1] == 0xD5, "SFD is not D5"
+    assert frame.error is None, "MAC flagged an error"
+
+    dut._log.info("All checks passed")
 
 
 

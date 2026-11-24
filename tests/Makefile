@@ -12,5 +12,5 @@ VERILOG_SOURCES += $(RTL_DIR)/mac_ctrl_rx.v
 VERILOG_SOURCES += $(RTL_DIR)/mac_pause_ctrl_tx.v
 VERILOG_SOURCES += $(RTL_DIR)/mac_pause_ctrl_rx.v
 VERILOG_SOURCES += $(RTL_DIR)/lfsr.v
-MODULE = test_tx_basic
+MODULE = test_tx_basic,test_rx_basic
 include $(shell cocotb-config --makefiles)/Makefile.sim
