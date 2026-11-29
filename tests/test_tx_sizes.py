@@ -4,7 +4,7 @@ from cocotb.clock import Clock
 from cocotb.triggers import RisingEdge
 from cocotbext.axi import AxiStreamBus, AxiStreamSource, AxiStreamFrame
 from cocotbext.eth import GmiiSink
-
+from eth_coverage import sample_size
 
 @cocotb.test()
 async def test_tx_sizes(dut):
@@ -45,6 +45,7 @@ async def test_tx_sizes(dut):
 
     for i in sizes:
         payload = bytes(random.getrandbits(8) for k in range (i))
+        sample_size(i)
         if(i<60):
             exp= payload+bytes(60-i)
         else:

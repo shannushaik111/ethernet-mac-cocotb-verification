@@ -4,6 +4,7 @@ from cocotb.clock import Clock
 from cocotb.triggers import RisingEdge
 from cocotbext.axi import AxiStreamBus, AxiStreamSink
 from cocotbext.eth import GmiiSource, GmiiFrame
+from eth_coverage import sample_error
 
 @cocotb.test()
 async def test_rx_error_injection(dut):
@@ -50,6 +51,7 @@ async def test_rx_error_injection(dut):
     assert bytes(rx.tdata)==payload, "Case 1 : PAYLOAD MISMATCH"
     assert rx.tuser==0, "Case 1 : CRC MISMATCH"
     dut._log.info("Case 1: Good Frame ok")
+    sample_error("none")
     dut._log.info("///////////////////////////////////////////////////////////////////////////")
 
 ###################CASE:2###############################################
@@ -64,6 +66,8 @@ async def test_rx_error_injection(dut):
     assert rx.tuser[-1]==1, "Case 2: Bad CRC NOT detected"
     dut._log.info("Case 2: Bad CRC Detected")
     dut._log.info("Rx frame :%s",rx.tdata.hex(" "))
+    sample_error("bad_crc")
+
     dut._log.info("///////////////////////////////////////////////////////////////////////////")
 
 ###################CASE:3###############################################
@@ -81,6 +85,7 @@ async def test_rx_error_injection(dut):
     assert rx.tuser[-1]==1, "Case 3: rx_er NOT detected"
     assert len(rx.tdata) < len(payload),"Case 3: frame NOT cut short after rx_er"
     dut._log.info("Case 3: rx_er detected, frame cut short (%d bytes)", len(rx.tdata))
+    sample_error("rx_er")
 
 ###################CASE:4###############################################
 
@@ -92,6 +97,7 @@ async def test_rx_error_injection(dut):
     assert bytes(rx.tdata)==payload, "Case 4 : PAYLOAD MISMATCH"
     assert rx.tuser==0, "Case 4 : Good frame reported bad after error injection"
     dut._log.info("Case 4: Good Frame ok")
+    sample_error("none")
     dut._log.info("///////////////////////////////////////////////////////////////////////////")
 
 

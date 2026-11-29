@@ -4,6 +4,7 @@ from cocotb.clock import Clock
 from cocotb.triggers import RisingEdge
 from cocotbext.axi import AxiStreamBus, AxiStreamSource, AxiStreamFrame
 from cocotbext.eth import GmiiSink
+from eth_coverage import sample_error
 
 @cocotb.test()
 async def test_tx_error_injection(dut):
@@ -48,6 +49,7 @@ async def test_tx_error_injection(dut):
     frame = await gmii_sink.recv()
     assert frame.get_payload()==payload, "Case 1: Payload Mismatch"
     assert frame.error is not None, "Case 1: tx_er NOT raised for tuser=1"
+    sample_error("tx_er")
 
 
 ###################CASE:2###############################################
@@ -59,6 +61,7 @@ async def test_tx_error_injection(dut):
     assert frame.check_fcs(), "CRC Mismatch"
     assert frame.error is None, "Case 2: tx_er raised for good data"
     dut._log.info("Case 2: Good frame OK after error frame")
+    sample_error("none")
 
 
     
