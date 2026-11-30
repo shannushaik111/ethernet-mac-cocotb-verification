@@ -133,17 +133,13 @@ random seed:
    a one-line repro command
 4. Prints a final summary of clean runs and failing seeds
 
-Example output (with a failure deliberately reintroduced):
+Example output (the 1-byte bug deliberately reintroduced in `test_tx_sizes`):
 
 ```
-Run 1  seed=48291  PASS=9  FAIL=1
-   FAILED: test_tx_sizes.test_tx_sizes
-     reason: AssertionError: size 1 : PAYLOAD MISMATCH
-     repro:  make RANDOM_SEED=48291
-Run 2  seed=70315  PASS=10  FAIL=0
-...
-TOTAL: 2/3 runs clean
-Failing seeds: [48291]
+Run 1  seed 48864 Pass 9 Fail 1
+Failed test_tx_sizes.test_tx_sizes
+ Reason for Failure    AssertionError: frame0 : PAYLOAD MISMATCH
+     repro:  make RANDOM_SEED=48864
 ```
 
 All tests share one seed per run (cocotb 1.9), so the exact repro is the full
