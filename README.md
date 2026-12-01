@@ -149,16 +149,31 @@ run with the same `RANDOM_SEED`.
 
 ## Bugs found
 
-### TX: a 1-byte packet is merged with the next frame
+### TX: a 1-byte packet is merged with the next packet
 
-- **Symptom:** when a 1-byte AXI-Stream packet is followed by another packet, the
-  MAC sends them as **one** merged frame on GMII instead of two.
-- **Found by:** `test_tx_sizes` (payload mismatch on the first frame).
-- **Isolated with:** sizes `[1, 2, 3]` fail; `[2, 3, 43]` pass. The trigger is a
-  1-byte packet followed by another packet. A 1-byte packet sent last passes.
-- **Status:** logged in [`docs/known_issues.md`](docs/known_issues.md). The sizes
-  test uses 2 bytes as the smallest runt so the regression stays green. RTL root
-  cause analysis is in progress.
+**Full write-up (repro steps, root cause, fix, verification):
+[`docs/bug_tx_1byte_merge.md`](docs/bug_tx_1byte_merge.md)**
+
+- **Symptom:** when the transmitter receives a 1-byte AXI-Stream packet, it does not end
+  the frame after that byte. The next packet's bytes are sent in the same frame, so two
+  packets go out as one.
+- **Found by:** `test_tx_sizes` in this project (payload mismatch on the first frame).
+  Isolated with sizes `[1, 2, 3]` (fails) vs `[2, 3, 43]` (passes).
+- **Also present in the successor library:** verilog-ethernet is deprecated, so I
+  checked its successor, [taxi](https://github.com/fpganinja/taxi). Its own testbench
+  only tests sizes from 4 bytes up. Changing it to start at 1 byte reproduces the
+  same merge in all 4 modes (GMII/MII, with and without clock-enable gaps).
+- **Root cause:** the first payload byte is taken at the end of the preamble, but its
+  `tlast` is never checked there. The FSM always moves to the payload state and takes
+  another byte, which, for a 1-byte packet, belongs to the next packet.
+- **Fix (taxi):** at the end of the preamble, if the first byte was also the last, go
+  straight to the last-byte state; plus generate the PTP start-of-packet pulse there.
+  With the fix, taxi's own testbench passes **16/16** with 1-byte packets included, in
+  all modes. Submitted upstream as
+  [fpganinja/taxi PR #51](https://github.com/fpganinja/taxi/pull/51).
+- **In this repo:** the sizes test uses 2 bytes as the smallest runt, so the
+  verilog-ethernet regression stays green (verilog-ethernet itself is no longer
+  maintained).
 
 ---
 
@@ -173,7 +188,8 @@ run with the same `RANDOM_SEED`.
 │   ├── eth_coverage.py      # coverpoints
 │   └── run_regression.py    # seed-based regression + triage
 └── docs/
-    └── known_issues.md
+    ├── known_issues.md
+    └── bug_tx_1byte_merge.md   # full bug write-up: repro, root cause, fix
 ```
 
 ---
